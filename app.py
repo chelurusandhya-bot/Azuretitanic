@@ -1,14 +1,17 @@
+from pathlib import Path
 import joblib
 import pandas as pd
 import streamlit as st
 
 st.set_page_config(page_title="Titanic Predictor", page_icon="🚢")
 
+BASE_DIR = Path(__file__).parent
+
 
 @st.cache_resource
 def load_artifacts():
-    model = joblib.load("titanic_model.pkl")
-    model_features = joblib.load("model_features.pkl")
+    model = joblib.load(BASE_DIR / "titanic_model.pkl")
+    model_features = joblib.load(BASE_DIR / "model_features.pkl")
     return model, model_features
 
 
@@ -39,20 +42,22 @@ if st.button("Predict Survival", type="primary"):
 
     input_data = {
         "pclass": pclass,
+        "sex": is_male,
         "age": age,
         "sibsp": sibsp,
         "parch": parch,
         "fare": fare,
         "adult_male": is_adult_male,
         "alone": is_alone,
-        "sex_male": is_male,
-        "embarked_Q": int(embarked == "Queenstown"),
-        "embarked_S": int(embarked == "Southampton"),
+        "embark_town_Queenstown": int(embarked == "Queenstown"),
+        "embark_town_Southampton": int(embarked == "Southampton"),
         "who_man": int(sex == "male" and age >= 16),
         "who_woman": int(sex == "female" and age >= 16),
     }
 
-    input_df = pd.DataFrame([input_data])[model_features]
+    input_df = pd.DataFrame([input_data]).reindex(
+        columns=model_features, fill_value=0
+    )
 
     prediction = model.predict(input_df)[0]
     prob_survived = model.predict_proba(input_df)[0][1]
