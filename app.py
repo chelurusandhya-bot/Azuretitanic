@@ -7,8 +7,8 @@ st.set_page_config(page_title="Titanic Predictor", page_icon="🚢")
 
 @st.cache_resource
 def load_artifacts():
-    model = joblib.load("titanic_model.pkl")
-    model_features = joblib.load("model_features.pkl")
+    model = joblib.load("titanic_model.pk1")
+    model_features = joblib.load("model_features.pk1")
     return model, model_features
 
 
